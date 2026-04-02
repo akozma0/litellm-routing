@@ -1,0 +1,44 @@
+model_list:
+  # Local
+  - model_name: smollm
+    litellm_params:
+      # Treat as an OpenAI-compatible endpoint
+      model: openai/HuggingFaceTB/SmolLM2-135M-Instruct
+      api_base: http://vllm:8000/v1
+      api_key: "sk-dummy-key"
+
+  # Online Open-Source
+  - model_name: groq-llama-3
+    litellm_params:
+      model: groq/llama-3.1-8b-instant
+      api_key: "os.environ/GROQ_API_KEY"
+
+  - model_name: gemini-flash
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: "os.environ/GEMINI_API_KEY"
+
+  # Embedding model for the semantic routing
+  - model_name: router-embedding
+    litellm_params:
+      model: gemini/gemini-embedding-001
+      api_key: "os.environ/GEMINI_API_KEY"
+
+  # Semantic routing model
+  - model_name: Auto
+    litellm_params:
+      # Internal router
+      model: auto_router/semantic-router
+      auto_router_config_path: "/app/semantic_routes.json"
+      # Gemini by default
+      auto_router_default_model: "gemini-flash"
+      auto_router_embedding_model: "router-embedding"
+
+router_settings:
+  routing_strategy: simple-shuffle
+  fallbacks:
+    - { "groq-llama-3": ["gemini-flash", "smollm"] }
+    - { "gemini-flash": ["smollm"] }
+
+litellm_settings:
+  set_verbose: false

@@ -1,0 +1,28 @@
+{
+  "encoder_type": "litellm",
+  "encoder_name": "gemini/gemini-embedding-001",
+  "routes": [
+    {
+      "name": "groq-llama-3",
+      "utterances": [
+        "write a python script",
+        "how do i code a react component",
+        "debug this javascript code",
+        "create a bash script for docker",
+        "explain this sql query"
+      ],
+      "description": "Coding Assistant Route",
+      "score_threshold": 0.5
+    },
+    {
+      "name": "smollm",
+      "utterances": [
+        "what is the weather today",
+        "is it going to rain",
+        "tell me the temperature"
+      ],
+      "description": "Weather and simple local tasks",
+      "score_threshold": 0.5
+    }
+  ]
+}

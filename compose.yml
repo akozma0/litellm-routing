@@ -1,0 +1,57 @@
+services:
+  vllm:
+    image: vllm/vllm-openai-cpu:latest
+    container_name: vllm
+    command: --model HuggingFaceTB/SmolLM2-135M-Instruct
+    ports:
+      - "8000:8000"
+    environment:
+      - VLLM_CPU_KVCACHE_SPACE=2
+    shm_size: '4gb'
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: litellm
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml
+      - ./litellm/semantic_routes.json:/app/semantic_routes.json
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY} 
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    command: [ "--config", "/app/config.yaml", "--port", "4000" ]
+    depends_on:
+      - vllm
+      - db
+
+  db:
+    image: postgres:15-alpine
+    container_name: litellm-db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - litellm-db-data-v2:/var/lib/postgresql/data
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://litellm:4000/v1
+      - OPENAI_API_KEY=${LITELLM_MASTER_KEY}
+      # Disable login for testing
+      - WEBUI_AUTH=False
+    volumes:
+      - open-webui-data:/app/backend/data
+    depends_on:
+      - litellm
+
+volumes:
+  open-webui-data:
+  litellm-db-data-v2:
