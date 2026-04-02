@@ -14,3 +14,6 @@ Thumbs.db
 # --- Docker ---
 data/
 db_data/
+
+# --- Third Party Repos ---
+vllm/
